@@ -14,7 +14,7 @@
   window.__cfStore = 1;
 
   var D = document, R = D.documentElement;
-  var FREESHIP = 1500; // live WooCommerce free-shipping rule (raised from 600 on 2026-11-08)
+  var FREESHIP = 2000; // live WooCommerce free-shipping rule (600 -> 1500 on 2026-11-08 -> 2000 on 2026-12-12; free shipping covers up to $300, see Shipping Policy)
   var LOGO = '/wp-content/uploads/2026/11/cf-logo-480.webp';
   var GENS = [
     { slug: 's1000rr-2019-2022', label: 'S1000RR 2019–2022', from: 2019, to: 2022, hero: 964 },
@@ -105,10 +105,17 @@
     if (!(n >= 35 && n <= 2000)) return '';
     return 'or 4 interest-free payments of ' + money(Math.ceil(n / 4 * 100) / 100) + ' with Klarna or Afterpay';
   }
+  /* v3.2: Woo hard-crops thumbnails to squares (-300x300), cutting off wide parts. Use the original file; CSS object-fit:contain fits it. */
+  function uncrop(u) { return String(u || '').replace(/-\d+x\d+(\.(?:jpe?g|png|webp))(\?.*)?$/i, '$1$2'); }
+  function uncropImg(i) {
+    if (!i || i.__uc) return; i.__uc = 1;
+    var u = uncrop(i.getAttribute('src'));
+    if (u && u !== i.getAttribute('src')) { i.removeAttribute('srcset'); i.removeAttribute('sizes'); i.src = u; }
+  }
   function imgOf(p, big) {
     var im = p.images && p.images[0];
     if (!im) return '';
-    return big ? (im.src || im.thumbnail) : (im.thumbnail || im.src);
+    return im.src || uncrop(im.thumbnail);
   }
   var ICON = {
     cart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 11.2a1.5 1.5 0 0 0 1.5 1.3h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.1"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>',
@@ -261,7 +268,7 @@
     var html = '';
     lines.forEach(function (it) {
       var im = it.images && it.images[0];
-      html += '<div class="line"><span class="thumb">' + (im ? '<img src="' + esc(im.thumbnail || im.src) + '" alt="">' : '') + '</span>' +
+      html += '<div class="line"><span class="thumb">' + (im ? '<img src="' + esc(im.src || uncrop(im.thumbnail)) + '" alt="">' : '') + '</span>' +
         '<div><p class="nm">' + esc(short(it.name)) + '</p><p class="qt">Qty ' + it.quantity + '</p></div>' +
         '<p class="pr">' + money((+it.totals.line_subtotal) / Math.pow(10, it.totals.currency_minor_unit || 2)) + '</p></div>';
     });
@@ -600,6 +607,7 @@
     $$('ul.products li.product').forEach(function (li) {
       if (li.__cf) return;
       li.__cf = 1;
+      $$('img', li).forEach(uncropImg);
       var t = $('.woocommerce-loop-product__title', li);
       if (t) t.textContent = short(t.textContent);
       var m = (li.className.match(/product_cat-[\w-]+/g) || []).map(function (c) { return c.slice(12); });
@@ -2090,6 +2098,13 @@ html.cf4-home .cfv2-foot{margin-top:12px;}
       if (ot && window.MutationObserver) new MutationObserver(function () { shortNames(); finalSaleTerms(); }).observe(ot, { childList: true, subtree: true });
     }
 
+    $$('ul.products li.product img').forEach(uncropImg);
+    var gal = $('.woocommerce-product-gallery');
+    if (gal) {
+      var fixThumbs = function () { $$('.flex-control-thumbs img', gal).forEach(uncropImg); };
+      fixThumbs();
+      if (window.MutationObserver) new MutationObserver(fixThumbs).observe(gal, { childList: true, subtree: true });
+    }
     var grid = $('ul.products');
     if (grid && window.MutationObserver) {
       new MutationObserver(decorateCards).observe(grid.parentNode, { childList: true, subtree: true });

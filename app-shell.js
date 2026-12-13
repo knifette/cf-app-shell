@@ -18,7 +18,7 @@ if (window.__cfV2) {
   (function () {
     if (document.getElementById('cf-store-js')) return;
     var s = document.createElement('script'); s.id = 'cf-store-js'; s.async = false;
-    s.src = 'https://cdn.jsdelivr.net/gh/knifette/cf-app-shell@v3.1.0/cf-store.js';
+    s.src = 'https://cdn.jsdelivr.net/gh/knifette/cf-app-shell@v3.2.0/cf-store.js';
     (document.head || document.documentElement).appendChild(s);
   })();
 } else {
@@ -1731,7 +1731,7 @@ if (window.__cfV2) {
   /* CONFIG: mirror the WooCommerce free-shipping minimum here. NOT a fabricated
      price — must mirror the store's own "Free shipping requires a minimum order
      amount" setting. While CF_FREESHIP_CONFIRMED is false the bar stays hidden. */
-  var CF_FREESHIP_THRESHOLD = 600;   /* Mirrors live WooCommerce rule "Free Shipping (orders over $600)" in the United States zone (min $600), confirmed in wp-admin 2026-06-15. */
+  var CF_FREESHIP_THRESHOLD = 2000;  /* Mirrors live WooCommerce rule "Free Shipping (orders $2,000+)" in the United States zone (min $2,000), set via REST 2026-12-12. */
   var CF_FREESHIP_CONFIRMED = true;  /* Verified against the live WC shipping-zone setting. */
 
   function parseMoney(str) {
