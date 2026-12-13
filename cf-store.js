@@ -367,7 +367,7 @@
   /* header + footer (every page)                                        */
   /* ------------------------------------------------------------------ */
   function chrome() {
-    var bar = h('div', 'cfv2-ann', 'Free shipping on US orders over ' + money(FREESHIP).replace('.00', '') + '<span> Pay over time with Klarna, Affirm or Afterpay</span>');
+    var bar = h('div', 'cfv2-ann', '<b>We ship within the US only.</b> Free shipping over ' + money(FREESHIP).replace('.00', '') + '<span> Pay over time with Klarna, Affirm or Afterpay</span>');
     var head = h('header', 'cfv2-head');
     head.innerHTML =
       '<div class="w">' +
@@ -1170,6 +1170,7 @@ html.cfv2-home #content{padding:0!important;}
 /* announcement + header */
 .cfv2-ann{background:var(--night2);color:#fff;text-align:center;font-size:14px;line-height:1.4;padding:9px var(--g);}
 .cfv2-ann span{color:var(--night-mute);margin-left:10px;}
+.cfv2-ann b{font-weight:800;margin-right:6px;}
 .cfv2-head{background:var(--night);color:var(--night-ink);position:sticky;top:0;z-index:900;border-bottom:1px solid #000;}
 .cfv2-head .w{display:flex;align-items:center;gap:28px;min-height:68px;}
 .cfv2-head .logo img{height:30px;width:auto;display:block;}
@@ -1737,14 +1738,14 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
     var root = h('main', null);
     root.id = 'cf4';
     var mq = '';
-    for (var i = 0; i < 3; i++) mq += '<b>100% carbon fiber</b><i>/</i>S1000RR 2019 and newer<i>/</i><b>Free US shipping over ' + money(FREESHIP).replace('.00', '') + '</b><i>/</i>Pay over time with Klarna, Affirm or Afterpay<i>/</i>';
+    for (var i = 0; i < 3; i++) mq += '<b>100% carbon fiber</b><i>/</i>S1000RR 2019 and newer<i>/</i><b>We ship within the US</b><i>/</i>Free shipping over ' + money(FREESHIP).replace('.00', '') + '<i>/</i>Pay over time with Klarna, Affirm or Afterpay<i>/</i>';
     root.innerHTML =
       '<div class="fr hero" id="cf4-top">' +
         '<img class="poster" src="' + M4.hero + '" alt="Carbon fiber BMW S1000RR in a black studio" width="2000" height="1125" fetchpriority="high">' +
         '<img class="poster ph" src="' + M4.heroPh + '" alt="Carbon fiber BMW S1000RR, front three-quarter view" width="1100" height="1467">' +
         '<div class="light idle"></div>' +
         '<div class="hc"><h1><span>Dressed in</span> <span>carbon.</span></h1>' +
-        '<p>Carbon fiber parts made for the BMW S1000RR, 2019 and newer. Pick your year and see every part that fits.</p>' +
+        '<p>Carbon fiber parts made for the BMW S1000RR, 2019 and newer, shipped anywhere in the US. Pick your year and see every part that fits.</p>' +
         '<div class="btns"><a class="b1" href="#cf4-years">Shop your year</a><a class="b2" href="#cf4-where">See where it goes</a></div></div>' +
       '</div>' +
       '<div class="mq" aria-hidden="true"><div>' + mq + '</div></div>' +
@@ -1768,7 +1769,7 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
         '<button type="button" class="dt" data-z4="front"><img src="' + M4.front + '" alt="Carbon fiber front fairing and winglets" width="1100" height="1375" loading="lazy"><span class="c"><span><b>The front</b><small data-zc="front"></small></span><span class="go gw">' + ARROW + '</span></span></button></div></section>' +
       '<section class="kits4" hidden><div class="sh"><h2>Buy it as a set.</h2><p>Parts for the same area of your bike, added to your cart in one tap. The set price is the parts added up.</p></div><div class="cfv2-kits"></div></section>' +
       '<div class="fr garage"><img src="' + M4.garage + '" alt="Carbon fiber superbike in a private garage at night" width="1800" height="1012" loading="lazy"><div class="c"><h2 class="rv">Build it your way.</h2>' +
-        '<ul><li>Free US shipping on orders over ' + money(FREESHIP).replace('.00', '') + '</li><li>Pay over time with Klarna, Affirm or Afterpay</li><li>Not sure of your year? <a href="/contact/">We confirm fit first</a>. Every sale is final.</li></ul>' +
+        '<ul><li>We ship within the US only</li><li>Free shipping on orders over ' + money(FREESHIP).replace('.00', '') + '</li><li>Pay over time with Klarna, Affirm or Afterpay</li><li>Not sure of your year? <a href="/contact/">We confirm fit first</a>. Every sale is final.</li></ul>' +
         '<div class="btns"><a class="b1" href="#cf4-where">Start your build</a></div></div></div>';
     if (page) page.parentNode.insertBefore(root, page);
     else host.insertBefore(root, host.firstChild);
