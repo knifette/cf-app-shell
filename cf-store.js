@@ -1,4 +1,4 @@
-/* Carbon Freaks storefront v2 - the public web at every width.
+/* Carbon Freaks storefront v2 - the public web at every width. (v3.0.0: redesign v4 homepage + mega menu, kill switch ?cf_v3=off)
  *
  * One file draws the header, footer, homepage, shop grid, product page,
  * cart and checkout styling for phones and desktops alike. app-shell.js
@@ -1654,16 +1654,430 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
   }
 
   /* ------------------------------------------------------------------ */
+  /* v3.0 (2026-12-12): redesign v4 - photo homepage, BMW mega menu,      */
+  /* tap-the-bike part map, stock-or-carbon slider. Off: ?cf_v3=off       */
+  /* ------------------------------------------------------------------ */
+  var V3 = (function () {
+    try {
+      var q = location.search;
+      if (q.indexOf('cf_v3=off') > -1) sessionStorage.setItem('cf_v3', 'off');
+      if (q.indexOf('cf_v3=on') > -1) sessionStorage.removeItem('cf_v3');
+      return sessionStorage.getItem('cf_v3') !== 'off';
+    } catch (e) { return true; }
+  })();
+  var UP = '/wp-content/uploads/2026/12/';
+  var M4 = {
+    hero: UP + 'cf4-hero-desktop.webp', heroPh: UP + 'cf4-hero-phone.webp', video: UP + 'cf4-hero.mp4',
+    side: UP + 'cf4-side-carbon.webp', stock: UP + 'cf4-side-stock.webp', weave: UP + 'cf4-weave.webp',
+    tail: UP + 'cf4-tail.webp', front: UP + 'cf4-front.webp', garage: UP + 'cf4-garage.webp',
+    gen: { 's1000rr-2019-2022': UP + 'cf4-s1000rr-2019.webp', 's1000rr-2023-2024': UP + 'cf4-s1000rr-2023.webp', 's1000rr-2025': UP + 'cf4-s1000rr-2025.webp' }
+  };
+  var ZONES = [
+    ['front', 'Front', /fender|winglet|spoiler|windscreen|windshield|mirror|front fairing|intake|radiator|brake cool|dash|yoke|air damper/i, [80, 34]],
+    ['tank', 'Tank', /tank|frame cover/i, [52, 25]],
+    ['sides', 'Sides and belly', /side panel|belly/i, [62, 56]],
+    ['engine', 'Engine covers', /alternator|clutch|starter|water pump|sprocket|engine/i, [47, 62]],
+    ['tail', 'Tail', /tail|seat cowl|undertail|subframe|sub-frame|bi-posto/i, [20, 21]],
+    ['chain', 'Wheel and chain', /hugger|chain|swing ?arm|heel/i, [23, 47]]
+  ];
+  function zoneOf(p) {
+    var n = decode(p.name);
+    for (var i = 0; i < ZONES.length; i++) if (ZONES[i][2].test(n)) return ZONES[i][0];
+    return '';
+  }
+  function zl(z) { for (var i = 0; i < ZONES.length; i++) if (ZONES[i][0] === z) return ZONES[i]; return null; }
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  /* header: "Shop by bike" opens a mega menu of year cards with photos */
+  function mega4(head) {
+    var nav = head && $('.main', head);
+    if (!nav) return;
+    $$('a', nav).forEach(function (a) { if (/\/product-category\/bmw\/s1000rr\//.test(a.getAttribute('href'))) a.remove(); });
+    var btn = h('button', 'cf4-shopbtn', 'Shop by bike' + ICON.down);
+    btn.type = 'button'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'cf4-mega');
+    nav.insertBefore(btn, nav.firstChild);
+    var cards = function (cls) {
+      return GENS.map(function (g) {
+        return '<a class="' + cls + '" href="' + GEN_URL + g.slug + '/" data-gen4="' + g.slug + '">' + (g.to ? '' : '<span class="nw">New</span>') +
+          '<img src="' + M4.gen[g.slug] + '" alt="BMW ' + esc(g.label) + '" width="1000" height="560" loading="lazy">' +
+          '<span class="t"><b>' + esc(g.label.replace('S1000RR ', '')) + '</b><small data-cnt="' + g.slug + '">S1000RR</small></span></a>';
+      }).join('');
+    };
+    var m = h('div', 'cf4-mega');
+    m.id = 'cf4-mega'; m.hidden = true;
+    m.innerHTML = '<div class="w"><div class="col"><p class="k">Make</p><span class="on">BMW</span><p class="k">Model</p><span class="on">S1000RR</span>' +
+      '<a class="all" href="/shop/">All parts</a></div><div><p class="k">Pick your year</p><div class="yrs">' + cards('yc4') + '</div></div></div>';
+    head.appendChild(m);
+    function set(o) { m.hidden = !o; btn.setAttribute('aria-expanded', String(o)); }
+    btn.addEventListener('click', function () { set(m.hidden); });
+    D.addEventListener('click', function (e) { if (!m.hidden && !e.target.closest('.cf4-mega,.cf4-shopbtn')) set(false); });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    var menu = $('.menu', head);
+    if (menu) {
+      $$('a.mg', menu).forEach(function (a) { if (/\/product-category\/bmw\/s1000rr\//.test(a.getAttribute('href'))) a.remove(); });
+      var mh = $('.mh', menu);
+      var box = h('div', 'cf4-menuyrs', cards('yc4 sm'));
+      if (mh) mh.parentNode.insertBefore(box, mh.nextSibling);
+    }
+    D.addEventListener('click', function (e) { var a = e.target.closest('[data-gen4]'); if (a) setBike(a.getAttribute('data-gen4')); });
+    products().then(function (all) {
+      $$('[data-cnt]').forEach(function (s) {
+        var n = all.filter(function (p) { return slugsOf(p).indexOf(s.getAttribute('data-cnt')) > -1; }).length;
+        if (n) s.textContent = n + ' carbon parts';
+      });
+    }).catch(function () {});
+  }
+
+  function home4() {
+    var page = $('[data-elementor-type="wp-page"]');
+    var host = $('#content') || (page && page.parentNode);
+    if (!host || $('#cf4')) return;
+    R.classList.add('cfv2-home', 'cf4-home');
+    var root = h('main', null);
+    root.id = 'cf4';
+    var mq = '';
+    for (var i = 0; i < 3; i++) mq += '<b>100% carbon fiber</b><i>/</i>S1000RR 2019 and newer<i>/</i><b>Free US shipping over ' + money(FREESHIP).replace('.00', '') + '</b><i>/</i>Pay over time with Klarna, Affirm or Afterpay<i>/</i>';
+    root.innerHTML =
+      '<div class="fr hero" id="cf4-top">' +
+        '<img class="poster" src="' + M4.hero + '" alt="Carbon fiber BMW S1000RR in a black studio" width="2000" height="1125" fetchpriority="high">' +
+        '<img class="poster ph" src="' + M4.heroPh + '" alt="Carbon fiber BMW S1000RR, front three-quarter view" width="1100" height="1467">' +
+        '<div class="light idle"></div>' +
+        '<div class="hc"><h1><span>Dressed in</span> <span>carbon.</span></h1>' +
+        '<p>Carbon fiber parts made for the BMW S1000RR, 2019 and newer. Pick your year and see every part that fits.</p>' +
+        '<div class="btns"><a class="b1" href="#cf4-years">Shop your year</a><a class="b2" href="#cf4-where">See where it goes</a></div></div>' +
+      '</div>' +
+      '<div class="mq" aria-hidden="true"><div>' + mq + '</div></div>' +
+      '<section id="cf4-years"><div class="sh"><h2 class="rv">Pick your S1000RR.</h2><p>Every part is matched to its year. Choose yours and the store only shows what fits.</p></div><div class="years">' +
+        GENS.map(function (g) {
+          return '<a class="yc" href="' + GEN_URL + g.slug + '/" data-gen4="' + g.slug + '">' + (g.to ? '' : '<span class="nw">New</span>') +
+            '<span class="im"><img src="' + M4.gen[g.slug] + '" alt="BMW ' + esc(g.label) + '" width="1000" height="560" loading="lazy"></span>' +
+            '<span class="t"><span><b>' + esc(g.label.replace('S1000RR ', '')) + '</b><small data-cnt4="' + g.slug + '">S1000RR</small></span><span class="go">' + ARROW + '</span></span></a>';
+        }).join('') + '</div></section>' +
+      '<section id="cf4-where"><div class="sh"><h2 class="rv">Tap the bike. Find the part.</h2><p>Each red point is an area with carbon parts for your bike. Tap one to see them.</p></div>' +
+        '<div class="gp" role="group" aria-label="Your bike">' + GENS.map(function (g) { return '<button type="button" data-g4="' + g.slug + '">' + esc(g.label.replace('S1000RR ', '')) + '</button>'; }).join('') + '</div>' +
+        '<div class="fr map"><img src="' + M4.side + '" alt="BMW S1000RR side view in carbon fiber" width="1600" height="895" loading="lazy"></div>' +
+        '<div class="dw" aria-live="polite"><div class="dwh"><h3></h3><span></span></div><div class="tabs" role="group" aria-label="Bike areas"></div><div class="reel" aria-busy="true"></div></div>' +
+      '</section>' +
+      '<section id="cf4-vs"><div class="sh"><h2 class="rv">Stock or carbon?</h2><p>Drag across the bike to see the same S1000RR before and after.</p></div>' +
+        '<div class="fr cmp"><img src="' + M4.side + '" alt="S1000RR with carbon fiber bodywork" width="1600" height="895" loading="lazy"><div class="cb"><img src="' + M4.stock + '" alt="S1000RR with stock painted bodywork" width="1600" height="895" loading="lazy"></div>' +
+        '<span class="hdl"></span><span class="lb l">Stock</span><span class="lb r">Carbon</span><input type="range" min="0" max="100" value="50" aria-label="Compare stock and carbon"></div></section>' +
+      '<div class="fr macro"><img src="' + M4.weave + '" alt="Close-up of gloss twill carbon fiber weave" width="1800" height="1012" loading="lazy"><div class="c"><h2 class="rv">Real carbon. Every weave.</h2><p>Each part is 100% carbon fiber, made to replace the stock piece on your bike.</p></div></div>' +
+      '<section id="cf4-picks"><div class="sh"><h2 class="rv">Big-impact parts.</h2><p>The pieces that change how the bike looks the most.</p></div><div class="grid" aria-busy="true"></div>' +
+        '<div class="duo"><button type="button" class="dt" data-z4="tail"><img src="' + M4.tail + '" alt="Carbon fiber tail section and seat cowl" width="1100" height="1375" loading="lazy"><span class="c"><span><b>The tail</b><small data-zc="tail"></small></span><span class="go gw">' + ARROW + '</span></span></button>' +
+        '<button type="button" class="dt" data-z4="front"><img src="' + M4.front + '" alt="Carbon fiber front fairing and winglets" width="1100" height="1375" loading="lazy"><span class="c"><span><b>The front</b><small data-zc="front"></small></span><span class="go gw">' + ARROW + '</span></span></button></div></section>' +
+      '<section class="kits4" hidden><div class="sh"><h2>Buy it as a set.</h2><p>Parts for the same area of your bike, added to your cart in one tap. The set price is the parts added up.</p></div><div class="cfv2-kits"></div></section>' +
+      '<div class="fr garage"><img src="' + M4.garage + '" alt="Carbon fiber superbike in a private garage at night" width="1800" height="1012" loading="lazy"><div class="c"><h2 class="rv">Build it your way.</h2>' +
+        '<ul><li>Free US shipping on orders over ' + money(FREESHIP).replace('.00', '') + '</li><li>Pay over time with Klarna, Affirm or Afterpay</li><li>Not sure of your year? <a href="/contact/">We confirm fit first</a>. Every sale is final.</li></ul>' +
+        '<div class="btns"><a class="b1" href="#cf4-where">Start your build</a></div></div></div>';
+    if (page) page.parentNode.insertBefore(root, page);
+    else host.insertBefore(root, host.firstChild);
+
+    // hero film: desktop only
+    var hero = $('.hero', root);
+    if (!RM && matchMedia('(min-width:641px)').matches) {
+      var v = D.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.poster = M4.hero; v.src = M4.video;
+      v.addEventListener('playing', function () { v.classList.add('on'); });
+      hero.insertBefore(v, $('.light', hero));
+    }
+    var lt = $('.light', hero);
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect(); lt.classList.remove('idle');
+      lt.style.setProperty('--x', ((e.clientX - r.left) / r.width * 100) + '%');
+      lt.style.setProperty('--y', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+    hero.addEventListener('pointerleave', function () { lt.classList.add('idle'); });
+
+    // marquee + macro zoom follow the scroll
+    var mqt = $('.mq div', root), mc = $('.macro', root), mi = $('img', mc), tick = false;
+    if (!RM) addEventListener('scroll', function () {
+      if (tick) return; tick = true;
+      requestAnimationFrame(function () {
+        tick = false;
+        mqt.style.transform = 'translateX(' + (-(scrollY * .35) % (mqt.scrollWidth / 3)) + 'px)';
+        var r = mc.getBoundingClientRect(), k = Math.min(1, Math.max(0, 1 - (r.top + r.height / 2) / innerHeight));
+        mi.style.transform = 'scale(' + (1.2 - k * .2).toFixed(3) + ')';
+      });
+    }, { passive: true });
+
+    // compare slider
+    var cmp = $('.cmp', root), cr = $('input', cmp);
+    function setP(v) { cmp.style.setProperty('--p', v + '%'); }
+    cr.addEventListener('input', function () { setP(cr.value); });
+    if (!RM && window.IntersectionObserver) {
+      var once = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return; once.disconnect();
+        var s = null;
+        requestAnimationFrame(function a(ts) { s = s || ts; var k = (ts - s) / 1400, v = 50 + 30 * Math.sin(k * Math.PI * 2) * (1 - k); setP(v.toFixed(1)); cr.value = v; if (k < 1) requestAnimationFrame(a); else setP(50); });
+      }, { threshold: .5 });
+      once.observe(cmp);
+    }
+
+    // headings rise word by word
+    $$('.rv', root).forEach(function (el) {
+      el.innerHTML = el.textContent.split(' ').map(function (w, i) { return '<span class="w"><span style="transition-delay:' + (i * 70) + 'ms">' + esc(w) + '</span></span>'; }).join(' ');
+    });
+    if (window.IntersectionObserver && !RM) {
+      var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: .3 });
+      $$('.rv', root).forEach(function (el) { io.observe(el); });
+    } else $$('.rv', root).forEach(function (el) { el.classList.add('in'); });
+
+    var st = { g: (myBike() || genBySlug('s1000rr-2023-2024')).slug, z: 'front' };
+    var map = $('.map', root), dw = $('.dw', root);
+    products().then(function (all) {
+      var byId = {};
+      all.forEach(function (p) { byId[p.id] = p; p.__z = zoneOf(p); });
+      var fits = function (g) { return all.filter(function (p) { return slugsOf(p).indexOf(g) > -1; }); };
+      $$('[data-cnt4]', root).forEach(function (s) { var n = fits(s.getAttribute('data-cnt4')).length; if (n) s.textContent = n + ' carbon parts'; });
+      function cnt() { var c = {}; fits(st.g).forEach(function (p) { if (p.__z) c[p.__z] = (c[p.__z] || 0) + 1; }); return c; }
+      function draw() {
+        var c = cnt();
+        if (!c[st.z]) st.z = ZONES.filter(function (z) { return c[z[0]]; }).map(function (z) { return z[0]; })[0] || 'front';
+        $$('[data-g4]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-g4') === st.g)); });
+        $$('.hs', map).forEach(function (n) { n.remove(); });
+        ZONES.forEach(function (z) {
+          if (!c[z[0]]) return;
+          var b = h('button', 'hs' + (z[0] === st.z ? ' on' : ''), '<i>' + z[1] + ' ' + c[z[0]] + '</i>');
+          b.type = 'button'; b.setAttribute('data-z4', z[0]);
+          b.style.left = z[3][0] + '%'; b.style.top = z[3][1] + '%';
+          b.setAttribute('aria-label', z[1] + ', ' + c[z[0]] + ' parts');
+          map.appendChild(b);
+        });
+        var gl = genBySlug(st.g).label, list = fits(st.g).filter(function (p) { return p.__z === st.z; });
+        $('h3', dw).textContent = zl(st.z)[1];
+        $('.dwh span', dw).textContent = list.length + ' parts fit your ' + gl;
+        $('.tabs', dw).innerHTML = ZONES.map(function (z) { return '<button type="button" data-z4="' + z[0] + '" aria-pressed="' + (z[0] === st.z) + '">' + z[1] + ' ' + (c[z[0]] || 0) + '</button>'; }).join('');
+        var reel = $('.reel', dw);
+        reel.innerHTML = list.map(function (p) {
+          var buy = p.is_purchasable && p.is_in_stock && p.type === 'simple';
+          return '<div class="pc"><a href="' + esc(p.permalink) + '" class="pim"><img src="' + esc(imgOf(p)) + '" alt="' + esc(short(p.name)) + '" loading="lazy" width="300" height="300"></a>' +
+            '<a class="pn" href="' + esc(p.permalink) + '">' + esc(short(p.name)) + '</a><div class="row"><span class="pr">' + money(priceOf(p)) + '</span>' +
+            (buy ? '<button type="button" class="cfv2-add" data-id="' + p.id + '">Add</button>' : '<a class="cfv2-add" href="' + esc(p.permalink) + '">View</a>') + '</div></div>';
+        }).join('');
+        reel.removeAttribute('aria-busy');
+        $$('[data-zc]', root).forEach(function (s) { s.textContent = (c[s.getAttribute('data-zc')] || 0) + ' parts for your bike'; });
+      }
+      draw();
+      root.addEventListener('click', function (e) {
+        var g = e.target.closest('[data-g4]');
+        if (g) { st.g = g.getAttribute('data-g4'); setBike(st.g); draw(); return; }
+        var z = e.target.closest('[data-z4]');
+        if (z) {
+          st.z = z.getAttribute('data-z4'); draw();
+          if (z.classList.contains('dt')) $('#cf4-where').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+        }
+      });
+
+      // big-impact parts: same picks as before, for the visitor's bike when known
+      var grid = $('.grid', root), bike = myBike();
+      var picks = FEATURED.map(function (id) { return byId[id]; }).filter(Boolean);
+      if (bike) {
+        var ok = function (p) { return slugsOf(p).indexOf(bike.slug) > -1 && p.is_purchasable && p.is_in_stock; };
+        picks = picks.filter(ok).concat(all.filter(function (p) { return ok(p) && FEATURED.indexOf(p.id) < 0; }).sort(function (a, b) { return priceOf(b) - priceOf(a); })).slice(0, 8);
+      }
+      picks.forEach(function (p) { grid.appendChild(card(p)); });
+      grid.removeAttribute('aria-busy');
+
+      var ks = bike ? [fullKit(bike.slug)].concat(kitsFor(bike.slug)) : GENS.reduce(function (acc, g) { return acc.concat(kitsFor(g.slug).slice(0, 2)); }, []);
+      var kbox = $('.cfv2-kits', root);
+      ks.slice(0, 6).forEach(function (k) { var parts = kitParts(k, byId); if (parts.length > 1) kbox.appendChild(kitCard(k, parts)); });
+      if (kbox.children.length) $('.kits4', root).hidden = false;
+    }).catch(function () {
+      $('.reel', dw).innerHTML = '<p>Parts did not load. <a href="/shop/">Open the full parts list</a>.</p>';
+    });
+
+    // parts fly into the cart
+    if (!RM) D.addEventListener('click', function (e) {
+      var a = e.target.closest('#cf4 button.cfv2-add[data-id]');
+      if (!a) return;
+      var im = $('img', a.closest('.pc,.cfv2-card') || a);
+      var cart = $('.cfv2-head .cart');
+      if (!im || !cart) return;
+      var r = im.getBoundingClientRect(), b = cart.getBoundingClientRect();
+      var f = im.cloneNode(); f.className = 'cf4-fly';
+      f.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      D.body.appendChild(f);
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        f.style.transform = 'translate(' + (b.left + b.width / 2 - r.left - r.width / 2) + 'px,' + (b.top + b.height / 2 - r.top - r.height / 2) + 'px) scale(.08)';
+        f.style.opacity = '.3';
+      }); });
+      setTimeout(function () { f.remove(); }, 750);
+    }, true);
+  }
+
+  var CSS4 = `
+html.cf4-home #cfv2-home{display:none!important;}
+#cf4{display:block;padding:12px 12px 0;max-width:1440px;margin:0 auto;--r4:28px;}
+#cf4 .fr{position:relative;border-radius:var(--r4);overflow:hidden;}
+#cf4 h1,#cf4 h2,#cf4 h3{margin:0;line-height:1;font-stretch:125%;letter-spacing:-.02em;font-weight:800;font-style:normal;color:var(--ink)!important;text-transform:none;}
+#cf4 .hero{height:min(84vh,820px);min-height:540px;background:#000;}
+#cf4 .hero .poster,#cf4 .hero video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover;}
+#cf4 .hero .poster.ph{display:none;}
+#cf4 .hero video{opacity:0;transition:opacity .6s;}
+#cf4 .hero video.on{opacity:1;}
+#cf4 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.15) 55%,rgba(0,0,0,0) 75%),linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%);pointer-events:none;}
+#cf4 .light{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(420px 260px at var(--x,30%) var(--y,40%),rgba(255,255,255,.2),rgba(255,255,255,0) 70%);}
+@property --x{syntax:'<percentage>';inherits:false;initial-value:30%}
+#cf4 .light.idle{animation:cf4sweep 6s ease-in-out infinite;}
+@keyframes cf4sweep{0%,100%{--x:20%}50%{--x:85%}}
+#cf4 .hc{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:0 44px 46px;}
+#cf4 .hero h1{font-size:clamp(52px,8.4vw,128px);max-width:9ch;color:#fff!important;}
+#cf4 .hero h1 span{display:inline-block;animation:cf4up .7s cubic-bezier(.2,.7,.2,1) both;}
+#cf4 .hero h1 span+span{animation-delay:.12s;}
+@keyframes cf4up{from{opacity:0;transform:translateY(30px)}}
+#cf4 .hc p{max-width:420px;margin:18px 0 22px;font-size:17px;color:#E6E7E8;}
+#cf4 .btns{display:flex;gap:10px;flex-wrap:wrap;}
+#cf4 .b1,#cf4 .b2{border-radius:999px;min-height:52px;padding:0 24px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;text-decoration:none;}
+#cf4 .b1{background:var(--red);color:#fff!important;}
+#cf4 .b1:hover{background:var(--red2);}
+#cf4 .b2{background:rgba(255,255,255,.16);color:#fff!important;backdrop-filter:blur(8px);}
+#cf4 .mq{overflow:hidden;white-space:nowrap;padding:22px 0 0;font-stretch:125%;font-weight:800;font-size:clamp(26px,4vw,52px);color:#C3C5CA;}
+#cf4 .mq div{display:inline-block;will-change:transform;}
+#cf4 .mq b{color:var(--ink);font-weight:800;}
+#cf4 .mq i{color:var(--red);font-style:normal;margin:0 .35em;}
+#cf4 section{margin:0;}
+#cf4 .sh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:64px 14px 22px;}
+#cf4 .sh h2{font-size:clamp(36px,5.4vw,76px);max-width:12ch;}
+#cf4 .sh p{max-width:380px;color:var(--mute);margin:0;font-size:17px;}
+#cf4 .rv .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 0 .12em;margin:0 0 -.12em;max-width:none;}
+#cf4 .rv .w>span{display:inline-block;transform:translateY(105%);transition:transform .7s cubic-bezier(.2,.7,.2,1);}
+#cf4 .rv.in .w>span{transform:none;}
+#cf4 .years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+#cf4 .yc{position:relative;display:block;border-radius:var(--r4);overflow:hidden;background:#fff;color:var(--ink);text-decoration:none;}
+#cf4 .yc .im{display:block;overflow:hidden;background:#E4E2DE;}
+#cf4 .yc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+#cf4 .yc:hover img{transform:scale(1.04);}
+#cf4 .yc .t{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px 18px;}
+#cf4 .yc b{display:block;font-size:30px;font-weight:800;font-stretch:125%;letter-spacing:-.02em;line-height:1.05;}
+#cf4 .yc small{display:block;color:var(--mute);font-size:15px;margin-top:4px;}
+#cf4 .nw,.cf4-mega .nw,.cf4-menuyrs .nw{position:absolute;z-index:2;top:14px;left:14px;background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;}
+#cf4 .go{width:48px;height:48px;border-radius:999px;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;}
+#cf4 .go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+#cf4 .go.gw{background:#fff;color:var(--ink);}
+#cf4 .gp{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px;}
+#cf4 .gp button,#cf4 .tabs button{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer;}
+#cf4 .gp button[aria-pressed=true],#cf4 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);}
+#cf4 .map{background:#DCDAD6;}
+#cf4 .map>img,#cf4 .cmp img{display:block;width:100%!important;height:auto!important;max-width:none;aspect-ratio:1344/752;object-fit:cover;}
+#cf4 .hs{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:999px;border:0;background:transparent;padding:0;cursor:pointer;}
+#cf4 .hs::before{content:"";position:absolute;inset:11px;border-radius:999px;background:var(--red);box-shadow:0 0 0 4px #fff;}
+#cf4 .hs::after{content:"";position:absolute;inset:0;border-radius:999px;border:2px solid var(--red);animation:cf4ping 1.8s ease-out infinite;}
+#cf4 .hs.on::before{background:#fff;box-shadow:0 0 0 6px var(--red);}
+@keyframes cf4ping{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.5);opacity:0}}
+#cf4 .hs i{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-style:normal;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;pointer-events:none;}
+#cf4 .dw{background:#fff;border-radius:var(--r4);padding:22px 22px 18px;margin-top:12px;}
+#cf4 .dwh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+#cf4 .dwh h3{font-size:34px;}
+#cf4 .dwh span{color:var(--mute);}
+#cf4 .tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;}
+#cf4 .reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 6px;min-height:200px;}
+#cf4 .pc{flex:none;width:220px;scroll-snap-align:start;background:#F3F3F4;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px;}
+#cf4 .pim{display:block;background:#fff;border-radius:14px;overflow:hidden;}
+#cf4 .pim img{display:block;width:100%!important;height:auto!important;aspect-ratio:1;object-fit:contain;padding:8%;}
+#cf4 .pn{font-size:15px;line-height:1.25;font-weight:700;color:var(--ink);text-decoration:none;}
+#cf4 .pc .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;}
+#cf4 .pr{font-weight:800;font-variant-numeric:tabular-nums;}
+#cf4 .pc .cfv2-add{border:0;background:var(--red);color:#fff;border-radius:999px;min-height:44px;padding:0 18px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}
+#cf4 .cmp{background:#DCDAD6;touch-action:pan-y;user-select:none;}
+#cf4 .cb{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p,50%)) 0 0);}
+#cf4 .hdl{position:absolute;top:0;bottom:0;left:var(--p,50%);width:3px;background:#fff;transform:translateX(-50%);pointer-events:none;}
+#cf4 .hdl::after{content:"";position:absolute;top:50%;left:50%;width:54px;height:54px;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l-5 6 5 6M15 6l5 6-5 6' fill='none' stroke='%23141518' stroke-width='2.4'/%3E%3C/svg%3E") center/26px no-repeat;transform:translate(-50%,-50%);box-shadow:0 8px 24px rgba(0,0,0,.25);}
+#cf4 .cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;}
+#cf4 .lb{position:absolute;top:18px;background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;pointer-events:none;}
+#cf4 .lb.l{left:18px;}#cf4 .lb.r{right:18px;background:var(--ink);color:#fff;}
+#cf4 .macro{height:min(78vh,720px);min-height:460px;margin-top:12px;background:#000;}
+#cf4 .macro img,#cf4 .garage img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover;transform:scale(1.2);}
+#cf4 .garage img{transform:none;}
+#cf4 .macro .c{position:absolute;inset:auto 0 0 0;padding:44px;background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,0));}
+#cf4 .macro h2,#cf4 .garage h2{color:#fff!important;font-size:clamp(42px,7vw,108px);max-width:10ch;}
+#cf4 .macro p{max-width:460px;color:#D9DBDD;font-size:17px;margin:14px 0 0;}
+#cf4 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+#cf4 .grid .cfv2-card{border-radius:22px;overflow:hidden;}
+#cf4 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;}
+#cf4 .dt{position:relative;display:block;border-radius:var(--r4);overflow:hidden;border:0;padding:0;background:#000;color:#fff;text-align:left;cursor:pointer;width:100%;}
+#cf4 .dt img{display:block;width:100%!important;height:auto!important;max-width:none;aspect-ratio:4/5;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1);}
+#cf4 .dt:hover img{transform:scale(1.04);}
+#cf4 .dt .c{position:absolute;left:0;right:0;bottom:0;padding:26px;display:flex;justify-content:space-between;align-items:flex-end;background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0));}
+#cf4 .dt b{display:block;font-size:clamp(32px,4vw,56px);font-weight:800;font-stretch:125%;letter-spacing:-.02em;line-height:1;color:#fff;}
+#cf4 .dt small{display:block;color:#D0D3D6;font-size:15px;margin-top:6px;}
+#cf4 .garage{height:min(70vh,640px);min-height:460px;margin:12px 0 0;background:#000;}
+#cf4 .garage .c{position:absolute;inset:0;padding:44px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.2) 55%,rgba(0,0,0,0));}
+#cf4 .garage ul{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:10px;font-size:17px;max-width:520px;}
+#cf4 .garage li{color:#fff;}
+#cf4 .garage li a{color:#fff;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px;}
+#cf4 .garage li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--red);margin-right:12px;vertical-align:middle;}
+html.cf4-home .cfv2-foot{margin-top:12px;}
+.cf4-fly{position:fixed;z-index:2000;border-radius:14px;pointer-events:none;background:#fff;object-fit:contain;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .7s;}
+.cfv2-head .cf4-shopbtn{background:none;border:0;color:var(--night-ink);font:inherit;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;padding:0;}
+.cfv2-head .cf4-shopbtn svg{width:16px;height:16px;transition:transform .2s;}
+.cfv2-head .cf4-shopbtn[aria-expanded=true]{color:#fff;}
+.cfv2-head .cf4-shopbtn[aria-expanded=true] svg{transform:rotate(180deg);}
+.cf4-mega{position:absolute;left:0;right:0;top:100%;background:#fff;color:var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.35);border-radius:0 0 22px 22px;}
+.cf4-mega[hidden]{display:none;}
+.cfv2-head .cf4-mega>.w{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;padding-top:22px;padding-bottom:24px;min-height:0;align-items:start;}
+.cf4-mega .k{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600;}
+.cf4-mega .col .on{display:block;background:var(--ink);color:#fff;border-radius:12px;padding:11px 14px;font-weight:800;margin-bottom:16px;}
+.cfv2-head .cf4-mega a.all{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:5px;min-height:44px;display:flex;align-items:center;}
+.cf4-mega .yrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.cfv2-head a.yc4{position:relative;display:block;border:1px solid var(--line);background:#F4F4F5;border-radius:16px;overflow:hidden;color:var(--ink);text-decoration:none;min-height:0;}
+.cfv2-head a.yc4:hover{border-color:var(--red);}
+.yc4 img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;}
+.yc4 .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px 12px;}
+.yc4 b{font-size:18px;font-weight:800;font-stretch:118%;}
+.yc4 small{font-size:13px;color:var(--mute);}
+.cf4-menuyrs{display:grid;gap:10px;margin:8px 0 6px;}
+.cfv2-head .cf4-menuyrs a.yc4{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;border:1px solid #2A2C31;background:#202227;color:#fff;font-size:inherit;}
+.cf4-menuyrs .yc4 img{height:100%;}
+.cf4-menuyrs .yc4 .t{flex-direction:column;gap:2px;}
+.cf4-menuyrs .yc4 small{color:var(--night-mute);}
+.cf4-menuyrs .nw{top:6px;left:6px;font-size:11px;padding:2px 8px;}
+@media (max-width:900px){
+ .cfv2-head .cf4-shopbtn{display:none;}
+ #cf4 .years{grid-template-columns:minmax(0,1fr);}
+ #cf4 .grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:640px){
+ #cf4{padding:8px 8px 0;--r4:22px;}
+ #cf4 .hero{height:calc(100svh - 190px);min-height:520px;}
+ #cf4 .hero .poster{display:none;}#cf4 .hero .poster.ph{display:block;}
+ #cf4 .hero::after{background:linear-gradient(180deg,rgba(0,0,0,.2) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%);}
+ #cf4 .hc{padding:0 20px 26px;}
+ #cf4 .sh{padding:48px 6px 16px;}
+ #cf4 .gp{padding:0 0 12px;}
+ #cf4 .hs i{display:none;}
+ #cf4 .hs{width:38px;height:38px;}#cf4 .hs::before{inset:10px;box-shadow:0 0 0 3px #fff;}
+ #cf4 .dw{padding:18px 14px 14px;}
+ #cf4 .dwh h3{font-size:28px;}
+ #cf4 .pc{width:178px;}
+ #cf4 .duo{grid-template-columns:minmax(0,1fr);}
+ #cf4 .dt img{aspect-ratio:1;}
+ #cf4 .macro .c,#cf4 .garage .c{padding:24px;}
+ #cf4 .garage .c{background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.25));justify-content:flex-end;}
+ #cf4 .lb{top:12px;font-size:13px;}#cf4 .lb.l{left:12px;}#cf4 .lb.r{right:12px;}
+}
+@media (prefers-reduced-motion:reduce){#cf4 *,#cf4 *::before,#cf4 *::after{animation:none!important;transition:none!important;}#cf4 .rv .w>span{transform:none;}#cf4 .light{display:none;}}
+`;
+  function css4() {
+    if (D.getElementById('cf4-css')) return;
+    var s = D.createElement('style'); s.id = 'cf4-css'; s.textContent = CSS4;
+    (D.head || R).appendChild(s);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* boot                                                                */
   /* ------------------------------------------------------------------ */
   css();
+  if (V3) css4();
   function boot() {
     var b = D.body.className || '';
     chrome();
+    if (V3) mega4($('.cfv2-head'));
     buildDrawer();
     wireAdds();
     loadCart().catch(function () {});
-    if (/(^|\s)home(\s|$)/.test(b)) home();
+    if (/(^|\s)home(\s|$)/.test(b)) { if (V3) home4(); else home(); }
     else if (/single-product/.test(b)) { pdp(); if (D.readyState === 'complete') setTimeout(sheen, 300); else window.addEventListener('load', function () { setTimeout(sheen, 300); }); }
     else if (/(post-type-archive-product|tax-product_cat|woocommerce-shop)/.test(b)) shop();
     else if (/woocommerce-cart/.test(b)) cart();
