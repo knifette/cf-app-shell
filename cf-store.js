@@ -1704,7 +1704,7 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
     hero: UP + 'cf4-hero-desktop.webp', heroPh: UP + 'cf4-hero-phone.webp', video: UP + 'cf4-hero.mp4',
     side: UP + 'cf4-side-carbon.webp', stock: UP + 'cf4-side-stock.webp', weave: UP + 'cf4-weave.webp',
     tail: UP + 'cf4-tail.webp', front: UP + 'cf4-front.webp', garage: UP + 'cf4-garage.webp',
-    gen: { 's1000rr-2019-2022': UP + 'cf-real-s1000rr-2019-2022.webp', 's1000rr-2023-2024': UP + 'cf-real-s1000rr-2023-2024.webp', 's1000rr-2025': UP + 'cf-real-s1000rr-2025.webp' } // v3.6: real photos (Wikimedia Commons, CC BY-SA 4.0, credited under the year cards)
+    gen: { 's1000rr-2019-2022': UP + 'cf-real-s1000rr-2019-2022.webp', 's1000rr-2023-2024': UP + 'cf-bmw-s1000rr-2023-2024.webp', 's1000rr-2025': UP + 'cf-bmw-s1000rr-2025.webp' } // v3.8: 2023+ photos from BMW Motorrad; 2019-2022 Wikimedia Commons (CC BY-SA 4.0, credited)
   };
   var ZONES = [
     ['front', 'Front', /fender|winglet|spoiler|windscreen|windshield|mirror|front fairing|intake|radiator|brake cool|dash|yoke|air damper/i, [80, 34]],
@@ -1787,7 +1787,7 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
           return '<a class="yc" href="' + GEN_URL + g.slug + '/" data-gen4="' + g.slug + '">' + (g.to ? '' : '<span class="nw">New</span>') +
             '<span class="im"><img src="' + M4.gen[g.slug] + '" alt="BMW ' + esc(g.label) + '" width="1000" height="560" loading="lazy"></span>' +
             '<span class="t"><span><b>' + esc(g.label.replace('S1000RR ', '')) + '</b><small data-cnt4="' + g.slug + '">S1000RR</small></span><span class="go">' + ARROW + '</span></span></a>';
-        }).join('') + '</div><p class="cr">Photos: <a href="https://commons.wikimedia.org/wiki/File:Clarkinternationalspeedway-californiasuperbikeschool-trackday-2025-bmw-s1000rr-7605.jpg" rel="noopener" target="_blank">Monkinvideos</a>, <a href="https://commons.wikimedia.org/wiki/File:BMW_MOTORRAD_S1000RR_at_50th_Tokyo_Motorcycle_Show_(2023).jpg" rel="noopener" target="_blank">Ohgud.kibn7ewyu2</a>, <a href="https://commons.wikimedia.org/wiki/File:2022_BMW_S1000RR.jpg" rel="noopener" target="_blank">Samihasib</a> / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>, cropped.</p></section>' +
+        }).join('') + '</div><p class="cr">Photos: BMW Motorrad. 2019–2022: <a href="https://commons.wikimedia.org/wiki/File:2022_BMW_S1000RR.jpg" rel="noopener" target="_blank">Samihasib</a> / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>, cropped.</p></section>' +
       '<section id="cf4-where"><div class="sh"><h2 class="rv">Tap the bike. Find the part.</h2><p>Each red point is an area with carbon parts for your bike. Tap one to see them.</p></div>' +
         '<div class="gp" role="group" aria-label="Your bike">' + GENS.map(function (g) { return '<button type="button" data-g4="' + g.slug + '">' + esc(g.label.replace('S1000RR ', '')) + '</button>'; }).join('') + '</div>' +
         '<div class="mw"><div class="mi" style="background-image:linear-gradient(100deg,rgba(14,14,16,.92),rgba(14,14,16,.8)),url(' + M4.weave + ')"><p class="mk">BMW</p><h3 class="mt">S1000RR</h3>' +
