@@ -1679,7 +1679,7 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
     hero: UP + 'cf4-hero-desktop.webp', heroPh: UP + 'cf4-hero-phone.webp', video: UP + 'cf4-hero.mp4',
     side: UP + 'cf4-side-carbon.webp', stock: UP + 'cf4-side-stock.webp', weave: UP + 'cf4-weave.webp',
     tail: UP + 'cf4-tail.webp', front: UP + 'cf4-front.webp', garage: UP + 'cf4-garage.webp',
-    gen: { 's1000rr-2019-2022': UP + 'cf4-s1000rr-2019.webp', 's1000rr-2023-2024': UP + 'cf4-s1000rr-2023.webp', 's1000rr-2025': UP + 'cf4-s1000rr-2025.webp' }
+    gen: { 's1000rr-2019-2022': UP + 'cf-real-s1000rr-2019-2022.webp', 's1000rr-2023-2024': UP + 'cf-real-s1000rr-2023-2024.webp', 's1000rr-2025': UP + 'cf-real-s1000rr-2025.webp' } // v3.6: real photos (Wikimedia Commons, CC BY-SA 4.0, credited under the year cards)
   };
   var ZONES = [
     ['front', 'Front', /fender|winglet|spoiler|windscreen|windshield|mirror|front fairing|intake|radiator|brake cool|dash|yoke|air damper/i, [80, 34]],
@@ -1758,18 +1758,18 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
       '</div>' +
       '<div class="mq" aria-hidden="true"><div>' + mq + '</div></div>' +
       '<section id="cf4-years"><div class="sh"><h2 class="rv">Pick your S1000RR.</h2><p>Every part is matched to its year. Choose yours and the store only shows what fits.</p></div><div class="years">' +
-        GENS.map(function (g) {
+        GENS.slice().reverse().map(function (g) { // v3.6: newest first (focus 2023+)
           return '<a class="yc" href="' + GEN_URL + g.slug + '/" data-gen4="' + g.slug + '">' + (g.to ? '' : '<span class="nw">New</span>') +
             '<span class="im"><img src="' + M4.gen[g.slug] + '" alt="BMW ' + esc(g.label) + '" width="1000" height="560" loading="lazy"></span>' +
             '<span class="t"><span><b>' + esc(g.label.replace('S1000RR ', '')) + '</b><small data-cnt4="' + g.slug + '">S1000RR</small></span><span class="go">' + ARROW + '</span></span></a>';
-        }).join('') + '</div></section>' +
+        }).join('') + '</div><p class="cr">Photos: <a href="https://commons.wikimedia.org/wiki/File:Clarkinternationalspeedway-californiasuperbikeschool-trackday-2025-bmw-s1000rr-7605.jpg" rel="noopener" target="_blank">Monkinvideos</a>, <a href="https://commons.wikimedia.org/wiki/File:BMW_MOTORRAD_S1000RR_at_50th_Tokyo_Motorcycle_Show_(2023).jpg" rel="noopener" target="_blank">Ohgud.kibn7ewyu2</a>, <a href="https://commons.wikimedia.org/wiki/File:2022_BMW_S1000RR.jpg" rel="noopener" target="_blank">Samihasib</a> / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>, cropped.</p></section>' +
       '<section id="cf4-where"><div class="sh"><h2 class="rv">Tap the bike. Find the part.</h2><p>Each red point is an area with carbon parts for your bike. Tap one to see them.</p></div>' +
         '<div class="gp" role="group" aria-label="Your bike">' + GENS.map(function (g) { return '<button type="button" data-g4="' + g.slug + '">' + esc(g.label.replace('S1000RR ', '')) + '</button>'; }).join('') + '</div>' +
         '<div class="mw"><div class="mi" style="background-image:linear-gradient(100deg,rgba(14,14,16,.92),rgba(14,14,16,.8)),url(' + M4.weave + ')"><p class="mk">BMW</p><h3 class="mt">S1000RR</h3>' +
           '<dl><div><dt>Model years</dt><dd data-mi="y"></dd></div><div><dt>Carbon parts</dt><dd data-mi="n"></dd></div></dl>' +
           '<p class="md">Dry carbon parts that bolt on at the stock mounting points. Tap a red point on the bike to see the parts for that area.</p></div>' +
-          '<div class="fr map"><img src="' + M4.side + '" alt="BMW S1000RR side view in carbon fiber" width="1600" height="895" loading="lazy"></div></div>' +
-        '<div class="dw" aria-live="polite"><div class="dwh"><h3></h3><span></span></div><div class="tabs" role="group" aria-label="Bike areas"></div><div class="reel" aria-busy="true"></div></div>' +
+          '<div class="fr map"><img src="' + M4.side + '" alt="BMW S1000RR side view in carbon fiber" width="1600" height="895" loading="lazy"></div>' +
+        '<div class="dw" role="dialog" aria-label="Parts for this area" aria-live="polite"><div class="dwh"><h3></h3><button type="button" class="dwx" aria-label="Close parts">&times;</button><span></span></div><div class="tabs" role="group" aria-label="Bike areas"></div><div class="reel" aria-busy="true"></div></div></div>' +
       '</section>' +
       '<section id="cf4-vs"><div class="sh"><h2 class="rv">Stock or carbon?</h2><p>Drag across the bike to see the same S1000RR before and after.</p></div>' +
         '<div class="fr cmp"><img src="' + M4.side + '" alt="S1000RR with carbon fiber bodywork" width="1600" height="895" loading="lazy"><div class="cb"><img src="' + M4.stock + '" alt="S1000RR with stock painted bodywork" width="1600" height="895" loading="lazy"></div>' +
@@ -1878,12 +1878,15 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
       root.addEventListener('click', function (e) {
         var g = e.target.closest('[data-g4]');
         if (g) { st.g = g.getAttribute('data-g4'); setBike(st.g); draw(); return; }
+        if (e.target.closest('.dwx')) { dw.classList.remove('open'); return; }
         var z = e.target.closest('[data-z4]');
         if (z) {
           st.z = z.getAttribute('data-z4'); draw();
+          dw.classList.add('open'); $('.reel', dw).scrollTop = 0; // v3.6: parts pop out on the side (phone: bottom sheet)
           if (z.classList.contains('dt')) $('#cf4-where').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
         }
       });
+      D.addEventListener('keydown', function (e) { if (e.key === 'Escape') dw.classList.remove('open'); });
 
       // big-impact parts: same picks as before, for the visitor's bike when known
       var grid = $('.grid', root), bike = myBike();
@@ -1960,6 +1963,7 @@ html.cf4-home #cfv2-home{display:none!important;}
 #cf4 .rv .w>span{display:inline-block;transform:translateY(105%);transition:transform .7s cubic-bezier(.2,.7,.2,1);}
 #cf4 .rv.in .w>span{transform:none;}
 #cf4 .years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+#cf4 .cr{margin:10px 14px 0;font-size:12px;color:var(--mute);}#cf4 .cr a{color:inherit;}
 #cf4 .yc{position:relative;display:block;border-radius:var(--r4);overflow:hidden;background:#fff;color:var(--ink);text-decoration:none;}
 #cf4 .yc .im{display:block;overflow:hidden;background:#E4E2DE;}
 #cf4 .yc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1);}
@@ -1975,7 +1979,19 @@ html.cf4-home #cfv2-home{display:none!important;}
 #cf4 .gp button,#cf4 .tabs button{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer;}
 #cf4 .gp button[aria-pressed=true],#cf4 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);}
 #cf4 .map{background:#DCDAD6;}
-#cf4 .mw{display:grid;gap:12px;}
+#cf4 .mw{display:grid;gap:12px;position:relative;}
+#cf4 .dw{position:fixed;left:0;right:0;bottom:0;z-index:1001;margin:0;max-height:78vh;display:flex;flex-direction:column;border-radius:var(--r4) var(--r4) 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28);transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s .3s;}
+#cf4 .dw.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.7,.2,1);}
+#cf4 .dwh{position:relative;padding-right:52px;}
+#cf4 .dwx{position:absolute;right:0;top:-4px;width:44px;height:44px;border-radius:999px;border:0;background:#F3F3F4;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;}
+#cf4 .dw .reel{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;min-height:0;flex:1;gap:10px;}
+#cf4 .dw .pc{width:auto;display:grid;grid-template-columns:84px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:6px;align-items:start;}
+#cf4 .dw .pim{grid-row:1 / 3;}
+#cf4 .dw .pc .row{margin-top:0;}
+@media (min-width:1024px){
+ #cf4 .dw{position:absolute;left:auto;right:16px;top:16px;bottom:16px;width:400px;max-height:none;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.35);transform:translateX(calc(100% + 24px));}
+ #cf4 .dw .dwh h3{font-size:26px;}
+}
 #cf4 .mi{border-radius:var(--r4);background-color:#141416;background-size:cover;background-position:center;color:#fff;padding:24px 22px;}
 #cf4 .mi .mk{margin:0 0 4px;color:#B9BCC2;font-weight:700;font-size:14px;}
 #cf4 .mw .mi h3.mt{margin:0;color:#fff!important;font-size:34px;line-height:1.05;}
@@ -1998,7 +2014,7 @@ html.cf4-home #cfv2-home{display:none!important;}
 #cf4 .hs.on::before{background:#fff;box-shadow:0 0 0 6px var(--red);}
 @keyframes cf4ping{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.5);opacity:0}}
 #cf4 .hs i{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-style:normal;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;pointer-events:none;}
-#cf4 .dw{background:#fff;border-radius:var(--r4);padding:22px 22px 18px;margin-top:12px;}
+#cf4 .dw{background:#fff;padding:22px 22px 18px;}
 #cf4 .dwh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
 #cf4 .dwh h3{font-size:34px;}
 #cf4 .dwh span{color:var(--mute);}
