@@ -185,9 +185,11 @@
     });
     $$('.cfv2-ctotal').forEach(function (e) { e.textContent = n ? money(cartTotal(c)) : 'Cart'; });
   }
-  function addToCart(id, qty) {
+  function vin0(f) { return !!$('input[name="variation_id"]', f); }
+  function addToCart(id, qty, variation) {
     return (nonce ? Promise.resolve() : loadCart()).then(function () {
-      return api('POST', 'cart/add-item', { id: +id, quantity: qty || 1 });
+      var b = { id: +id, quantity: qty || 1 }; if (variation) b.variation = variation;
+      return api('POST', 'cart/add-item', b);
     }).then(function (c) { setCart(c); return c; });
   }
 
@@ -695,14 +697,29 @@
         '<li>' + ICON.split + 'Pay over time with Klarna, Affirm or Afterpay</li>' +
         '<li>' + ICON.lock + 'Secure checkout</li>';
       form.parentNode.insertBefore(pts, form.nextSibling);
+      if (vin0(form)) { // v3.7: custom weaves and colors, special order
+        var cw = h('details', 'cfv2-cw');
+        cw.innerHTML = '<summary>Want another weave or color?</summary><p>Glossy twill ships from stock. These are special order: ask us for a price.</p>' +
+          '<p><b>Weaves:</b> 3K twill, plain, forged, diamond (honeycomb), 12K plaid, herringbone, aircraft, 3D.</p>' +
+          '<p><b>Colored carbon:</b> 1K, 1.5K and 3K twill or plain in blue, red, gold, silver, green, purple and brown.</p>' +
+          '<p><b>Flake colors:</b> pink, burgundy, red, purple, blue, green, turquoise, silver, gold and more.</p>' +
+          '<p><b>Finish:</b> glossy or matte.</p><a class="cfv2-btn" href="/contact/">Ask for a special order</a>';
+        pts.parentNode.insertBefore(cw, pts.nextSibling);
+      }
 
       form.addEventListener('submit', function (e) {
-        var pid = (btn && btn.value) || id;
+        var pid = (btn && btn.value) || id, vr = null;
+        var vin = $('input[name="variation_id"]', form); // v3.7: finish picker (variable products)
+        if (vin) {
+          if (!+vin.value) return; // no finish picked: let WooCommerce show its message
+          pid = vin.value;
+          vr = $$('select[name^="attribute_"]', form).map(function (sl) { return { attribute: sl.getAttribute('data-attribute_name') ? sl.getAttribute('data-attribute_name').replace(/^attribute_/, '') : sl.name.replace(/^attribute_/, ''), value: sl.value }; });
+        }
         if (!pid) return;
         e.preventDefault();
         var q = +(($('input.qty', form) || {}).value) || 1;
         busy(btn, true);
-        addToCart(pid, q).then(withSlugs(pid)).then(function (c) { busy(btn, false); openDrawer(pid, c); })
+        addToCart(pid, q, vr).then(withSlugs(pid)).then(function (c) { busy(btn, false); openDrawer(pid, c); })
           .catch(function () { busy(btn, false); form.submit(); });
       });
 
@@ -1346,6 +1363,14 @@ html.cfv2-pdp .summary .ast-single-product-category,html.cfv2-pdp .summary .ast-
 .cfv2-fit a{color:var(--ink);}
 html.cfv2-pdp form.cart{display:flex!important;gap:10px;align-items:stretch;flex-wrap:wrap;margin:0 0 14px!important;}
 html.cfv2-pdp form.cart .quantity{margin:0!important;}
+html.cfv2-pdp form.variations_form{display:block!important;}
+html.cfv2-pdp form.variations_form .single_variation_wrap .woocommerce-variation-add-to-cart{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;}
+html.cfv2-pdp table.variations select{min-height:48px;border-radius:12px;padding:0 14px;font-size:16px;width:100%;}
+html.cfv2-pdp .woocommerce-variation-description p{margin:6px 0;font-weight:600;}
+.cfv2-cw{margin:0 0 16px;border:1px solid #E4E4E7;border-radius:14px;padding:12px 16px;}
+.cfv2-cw summary{cursor:pointer;font-weight:700;min-height:28px;}
+.cfv2-cw p{margin:8px 0;font-size:15px;line-height:1.5;}
+.cfv2-cw .cfv2-btn{display:inline-flex;margin-top:6px;}
 html.cfv2-pdp form.cart .quantity input.qty{width:76px!important;min-height:56px;border:1px solid var(--line)!important;border-radius:var(--r)!important;background:#fff!important;color:var(--ink)!important;font-size:17px!important;text-align:center;}
 html.cfv2-pdp form.cart .single_add_to_cart_button{flex:1 1 200px;min-height:56px;background:var(--red)!important;color:#fff!important;border-radius:var(--r)!important;font-size:18px!important;font-weight:750!important;text-transform:none!important;letter-spacing:0!important;padding:0 24px!important;}
 html.cfv2-pdp form.cart .single_add_to_cart_button:hover{background:var(--red2)!important;}
