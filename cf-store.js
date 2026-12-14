@@ -1765,7 +1765,10 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
         }).join('') + '</div></section>' +
       '<section id="cf4-where"><div class="sh"><h2 class="rv">Tap the bike. Find the part.</h2><p>Each red point is an area with carbon parts for your bike. Tap one to see them.</p></div>' +
         '<div class="gp" role="group" aria-label="Your bike">' + GENS.map(function (g) { return '<button type="button" data-g4="' + g.slug + '">' + esc(g.label.replace('S1000RR ', '')) + '</button>'; }).join('') + '</div>' +
-        '<div class="fr map"><img src="' + M4.side + '" alt="BMW S1000RR side view in carbon fiber" width="1600" height="895" loading="lazy"></div>' +
+        '<div class="mw"><div class="mi" style="background-image:linear-gradient(100deg,rgba(14,14,16,.92),rgba(14,14,16,.8)),url(' + M4.weave + ')"><p class="mk">BMW</p><h3 class="mt">S1000RR</h3>' +
+          '<dl><div><dt>Model years</dt><dd data-mi="y"></dd></div><div><dt>Carbon parts</dt><dd data-mi="n"></dd></div></dl>' +
+          '<p class="md">Dry carbon parts that bolt on at the stock mounting points. Tap a red point on the bike to see the parts for that area.</p></div>' +
+          '<div class="fr map"><img src="' + M4.side + '" alt="BMW S1000RR side view in carbon fiber" width="1600" height="895" loading="lazy"></div></div>' +
         '<div class="dw" aria-live="polite"><div class="dwh"><h3></h3><span></span></div><div class="tabs" role="group" aria-label="Bike areas"></div><div class="reel" aria-busy="true"></div></div>' +
       '</section>' +
       '<section id="cf4-vs"><div class="sh"><h2 class="rv">Stock or carbon?</h2><p>Drag across the bike to see the same S1000RR before and after.</p></div>' +
@@ -1855,6 +1858,9 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
           map.appendChild(b);
         });
         var gl = genBySlug(st.g).label, list = fits(st.g).filter(function (p) { return p.__z === st.z; });
+        var my = $('[data-mi=y]', root), mn = $('[data-mi=n]', root);
+        if (my) my.textContent = gl.replace('S1000RR ', '');
+        if (mn) mn.textContent = fits(st.g).length;
         $('h3', dw).textContent = zl(st.z)[1];
         $('.dwh span', dw).textContent = list.length + ' parts fit your ' + gl;
         $('.tabs', dw).innerHTML = ZONES.map(function (z) { return '<button type="button" data-z4="' + z[0] + '" aria-pressed="' + (z[0] === st.z) + '">' + z[1] + ' ' + (c[z[0]] || 0) + '</button>'; }).join('');
@@ -1969,6 +1975,22 @@ html.cf4-home #cfv2-home{display:none!important;}
 #cf4 .gp button,#cf4 .tabs button{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer;}
 #cf4 .gp button[aria-pressed=true],#cf4 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);}
 #cf4 .map{background:#DCDAD6;}
+#cf4 .mw{display:grid;gap:12px;}
+#cf4 .mi{border-radius:var(--r4);background-color:#141416;background-size:cover;background-position:center;color:#fff;padding:24px 22px;}
+#cf4 .mi .mk{margin:0 0 4px;color:#B9BCC2;font-weight:700;font-size:14px;}
+#cf4 .mw .mi h3.mt{margin:0;color:#fff!important;font-size:34px;line-height:1.05;}
+#cf4 .mi dl{display:flex;margin:18px 0 0;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);}
+#cf4 .mi dl div{flex:1;padding:12px 0;}
+#cf4 .mi dl div+div{border-left:1px solid rgba(255,255,255,.16);padding-left:18px;}
+#cf4 .mi dt{color:#B9BCC2;font-size:13px;font-weight:700;}
+#cf4 .mi dd{margin:4px 0 0;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;}
+#cf4 .mi .md{margin:16px 0 0;color:#D5D7DB;font-size:15px;line-height:1.55;max-width:44ch;}
+@media (min-width:1024px){
+ #cf4 .mw{grid-template-columns:minmax(320px,36%) 1fr;gap:0;border-radius:var(--r4);overflow:hidden;background:#DCDAD6;}
+ #cf4 .mi{border-radius:0;padding:36px 36px 32px;display:flex;flex-direction:column;justify-content:center;}
+ #cf4 .mw .map{border-radius:0;align-self:center;}
+}
+@media (max-width:640px){#cf4 .mi .md{display:none;}#cf4 .mi{padding:18px 16px;}#cf4 .mw .mi h3.mt{font-size:28px;}#cf4 .mi .mk{display:none;}}
 #cf4 .map>img,#cf4 .cmp img{display:block;width:100%!important;height:auto!important;max-width:none;aspect-ratio:1344/752;object-fit:cover;}
 #cf4 .hs{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:999px;border:0;background:transparent;padding:0;cursor:pointer;}
 #cf4 .hs::before{content:"";position:absolute;inset:11px;border-radius:999px;background:var(--red);box-shadow:0 0 0 4px #fff;}
