@@ -1787,7 +1787,7 @@ html.cfv2-pdp .woocommerce-product-gallery .flex-viewport,html.cfv2-pdp .woocomm
 
     // hero film: desktop only
     var hero = $('.hero', root);
-    if (!RM && matchMedia('(min-width:641px)').matches) {
+    if (false) { // v3.4: hero film removed (Joaquin 12-14: 'the ai video too ai'); still photo only
       var v = D.createElement('video');
       v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.poster = M4.hero; v.src = M4.video;
@@ -1927,7 +1927,7 @@ html.cf4-home #cfv2-home{display:none!important;}
 #cf4{display:block;padding:12px 12px 0;max-width:1440px;margin:0 auto;--r4:28px;}
 #cf4 .fr{position:relative;border-radius:var(--r4);overflow:hidden;}
 #cf4 h1,#cf4 h2,#cf4 h3{margin:0;line-height:1;font-stretch:125%;letter-spacing:-.02em;font-weight:800;font-style:normal;color:var(--ink)!important;text-transform:none;}
-#cf4 .hero{height:min(84vh,820px);min-height:540px;background:#000;}
+#cf4 .hero{height:min(62vh,600px);min-height:420px;background:#000;}
 #cf4 .hero .poster,#cf4 .hero video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover;}
 #cf4 .hero .poster.ph{display:none;}
 #cf4 .hero video{opacity:0;transition:opacity .6s;}
@@ -1938,7 +1938,7 @@ html.cf4-home #cfv2-home{display:none!important;}
 #cf4 .light.idle{animation:cf4sweep 6s ease-in-out infinite;}
 @keyframes cf4sweep{0%,100%{--x:20%}50%{--x:85%}}
 #cf4 .hc{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:0 44px 46px;}
-#cf4 .hero h1{font-size:clamp(52px,8.4vw,128px);max-width:9ch;color:#fff!important;}
+#cf4 .hero h1{font-size:clamp(44px,6.2vw,96px);max-width:9ch;color:#fff!important;}
 #cf4 .hero h1 span{display:inline-block;animation:cf4up .7s cubic-bezier(.2,.7,.2,1) both;}
 #cf4 .hero h1 span+span{animation-delay:.12s;}
 @keyframes cf4up{from{opacity:0;transform:translateY(30px)}}
@@ -2071,7 +2071,7 @@ html.cf4-home .cfv2-foot{margin-top:12px;}
 }
 @media (max-width:640px){
  #cf4{padding:8px 8px 0;--r4:22px;}
- #cf4 .hero{height:calc(100svh - 190px);min-height:520px;}
+ #cf4 .hero{height:calc((100svh - 190px) * .75);min-height:400px;}
  #cf4 .hero .poster{display:none;}#cf4 .hero .poster.ph{display:block;}
  #cf4 .hero::after{background:linear-gradient(180deg,rgba(0,0,0,.2) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%);}
  #cf4 .hc{padding:0 20px 26px;}
